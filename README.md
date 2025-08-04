@@ -24,48 +24,6 @@ This project presents a comprehensive data cleaning and exploratory data analysi
 
 Performed structured data cleaning using MySQL to prepare the dataset for analysis. The process involved:
 
-### 1. Duplicate Detection & Removal  
-   - Used `ROW_NUMBER()` with `PARTITION BY` to identify and remove exact duplicates.
-     ```sql
-     WITH RowNumbered AS (
-         SELECT *,
-                ROW_NUMBER() OVER (PARTITION BY Company, Date ORDER BY Date DESC) AS row_num
-         FROM layoffs_raw
-     )
-     DELETE FROM layoffs_raw
-     WHERE EXISTS (
-         SELECT 1
-         FROM RowNumbered
-         WHERE layoffs_raw.ID = RowNumbered.ID AND RowNumbered.row_num > 1
-     );
-     ```
-   - Verified edge cases (e.g., companies with similar but valid multiple entries).
-
-### 2. Standardization of Text Fields  
-   - Removed inconsistencies in company names, industries, and countries (e.g., spacing, casing) using `TRIM()`, `UPPER()`, and `REPLACE()`.
-     ```sql
-     UPDATE layoffs_raw
-     SET Company = UPPER(TRIM(Company)),
-         Industry = UPPER(TRIM(Industry)),
-         Country = UPPER(TRIM(Country));
-     ```
-
-### 3. Null Value Analysis & Handling  
-   - Checked for null values and removed rows with missing values where analysis was not possible.
-     ```sql
-     DELETE FROM layoffs_raw
-     WHERE Total_Laid_Off IS NULL OR Date IS NULL OR Industry IS NULL;
-     ```
-
-### 4. Data Staging Strategy  
-   - Created a dedicated staging table (`layoffs_staging`) to ensure raw data remains untouched for future reference.
-     ```sql
-     CREATE TABLE layoffs_staging AS
-     SELECT * FROM layoffs_raw;
-     ```
-
----
-
 ## Exploratory Data Analysis (SQL)
 
 Following the cleaning phase, a series of analytical SQL queries were executed to extract key trends and business insights:
@@ -131,14 +89,4 @@ ORDER BY Year;
 - Companies in advanced funding stages or those nearing IPOs also faced significant layoffs, emphasizing that even late-stage startups were not immune to the broader economic pressures.
 
 ---
-
-## Repository Structure
-
-```
-├── README.md               # Project overview and documentation  
-├── 01_data_cleaning.sql    # SQL script for cleaning the raw dataset  
-├── 02_eda_analysis.sql     # SQL script for performing EDA  
-├── data/                   # Folder containing raw and cleaned datasets  
-   └── layoffs_raw.csv  
-             
 
